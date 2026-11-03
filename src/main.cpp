@@ -316,6 +316,9 @@ void tick1s() {
             }
         }
     #endif
+    #if USE_DISPLAY==1
+        disp.setDirty(); // force redraw every second
+    #endif
     // #if USE_DISPLAY==0 && USE_WIFI==1
     //     Serial.println(WiFi.isConnected() ? (String("RSSI:")+WiFi.RSSI()) : "No WIFI");
     // #endif

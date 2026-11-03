@@ -178,7 +178,7 @@ void WiThrottleServer::loop() {
 }
 
 void WiThrottleServer::notifyHearbeatStatus(ClientData &c) {
-    wifiPrintln(c.cli, String("*") + HEARTBEAT_INTL);
+    printlnTo(c.cli, String("*") + HEARTBEAT_INTL);
 }
 
 void WiThrottleServer::processCmd(ClientData & cc) {
@@ -279,18 +279,18 @@ void WiThrottleServer::clientStart(AsyncClient *cli) {
     ClientData cc;
     LOGI( "New client " );
 
-    wifiPrintln(cli, "VN2.0");
-    if(name!=nullptr) wifiPrintln(cli, String("Ht")+name );
-    wifiPrintln(cli, "RL0"); // roster list is size 0
+    printlnTo(cli, "VN2.0");
+    if(name!=nullptr) printlnTo(cli, String("Ht")+name );
+    printlnTo(cli, "RL0"); // roster list is size 0
     notifyPowerStatus(cli);
     notifyFastClock(cli);
-    wifiPrintln(cli, String("PTT]\\[Turnouts}|{Turnout]\\[Closed}|{")+TURNOUT_CLOSED+"]\\[Thrown}|{"+TURNOUT_THROWN );
-    wifiPrint(cli, "PTL");
+    printlnTo(cli, String("PTT]\\[Turnouts}|{Turnout]\\[Closed}|{")+TURNOUT_CLOSED+"]\\[Thrown}|{"+TURNOUT_THROWN );
+    printTo(cli, "PTL");
     for(const auto &tt: CS.getTurnouts() ) {
-        wifiPrint(cli, String("]\\[")+TURNOUT_PREF+tt.addr.longAddr()+"}|{"+tt.userTag+"}|{"+turnoutState2Chr(tt.state) );
+        printTo(cli, String("]\\[")+TURNOUT_PREF+tt.addr.longAddr()+"}|{"+tt.userTag+"}|{"+turnoutState2Chr(tt.state) );
     }
-    // wifiPrintln(cli, "PW8888"); // Web port
-    wifiPrintln(cli, "");
+    // printlnTo(cli, "PW8888"); // Web port
+    printlnTo(cli, "");
 
 
     cc.rxpos = 0;
@@ -484,14 +484,14 @@ void WiThrottleServer::ClientData::checkHeartbeat() {
 }
 
 void WiThrottleServer::ClientData::sendMessage(String msg, bool alert) {
-    wifiPrintln(cli, String("H")+(alert?'M':'m')+msg);
+    printlnTo(cli, String("H")+(alert?'M':'m')+msg);
 }
 
 void WiThrottleServer::ClientData::sendThrottleMsg(char th, char cmd, LocoAddress iLocoAddr, String resp) {
     char tt[4] = "MTA";
     tt[1] = th;
     tt[2] = cmd;
-    wifiPrintln(cli, String(tt) + addr2str(iLocoAddr) + DELIM + resp);
+    printlnTo(cli, String(tt) + addr2str(iLocoAddr) + DELIM + resp);
 }
 
 void WiThrottleServer::accessoryToggle(unsigned aAddr, char action, bool isNamed, ClientData &cc) {
@@ -514,7 +514,7 @@ void WiThrottleServer::accessoryToggle(unsigned aAddr, char action, bool isNamed
     char cStat = turnoutState2Chr(newStat);
 
     for (auto p: clients) {
-        wifiPrintln(p.first, String("PTA")+cStat+(isNamed?TURNOUT_PREF:"")+aAddr);
+        printlnTo(p.first, String("PTA")+cStat+(isNamed?TURNOUT_PREF:"")+aAddr);
     }
 
 }

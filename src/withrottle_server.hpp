@@ -6,7 +6,7 @@
  *
  * Also, see JMRI sources, start at https://github.com/JMRI/JMRI/blob/master/java/src/jmri/jmrit/withrottle/DeviceServer.java
  *
- * Official documentation: https://www.jmri.org/help/en/package/jmri/jmrit/withrottle/Protocol.shtml
+ * Official documentation for JMRI: https://www.jmri.org/help/en/package/jmri/jmrit/withrottle/Protocol.shtml
  */
 
 #pragma once
@@ -54,6 +54,7 @@ public:
     }
 
     void notification(const dcc::PowerEvent &event) override {
+        if(event.channel != CS.getMainTrack()) return;
         notifyPowerStatus();
     }
 
@@ -61,22 +62,14 @@ public:
         bool v = CS.getPowerState();
         powerOn = v;
         String s = String("PPA") + (powerOn ? '1' : '0');
-        if(c==nullptr) {
-            for (auto p: clients) {
-                wifiPrintln(p.first, s);
-            }
-        } else wifiPrintln(c, s);
+        printlnOrBroadcast(c, s);
     }
 
     void notifyFastClock(AsyncClient *c=nullptr) {
         uint32_t seconds = fast_clock::clock.getSeconds();
         unsigned rate = fast_clock::clock.getRate();
         String s = String("PFT")+ seconds + DELIM + rate;
-        if(c==nullptr) {
-            for (auto p: clients) {
-                wifiPrintln(p.first, s);
-            }
-        } else wifiPrintln(c, s);
+        printlnOrBroadcast(c, s);
     }
 
     void loop();
@@ -174,16 +167,26 @@ private:
     }
 
 
-    static void wifiPrintln(AsyncClient *c, String v) {
+    static void printlnTo(AsyncClient *c, String v) {
         c->add(v.c_str(), v.length() );
         char lf = '\n';
         c->add(&lf, 1);
         c->send();
         //WT_LOGI("TX '%s'", v.c_str() );
     }
-    static void wifiPrint(AsyncClient *c, String v) {
+    static void printTo(AsyncClient *c, String v) {
         c->write(v.c_str(), v.length() );
         //WT_LOGI("WFTX  %s", v.c_str() );
+    }
+
+    void printlnOrBroadcast(AsyncClient *c, String v) {
+        if(c==nullptr) {
+            for (auto p: clients) {
+                printlnTo(p.first, v);
+            }
+        } else {
+            printlnTo(c, v);
+        }
     }
 
     void clientStart(AsyncClient *cli) ;

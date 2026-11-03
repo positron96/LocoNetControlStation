@@ -87,7 +87,7 @@ bool StatusScreen::onButtonEvent(unsigned button, bool pressed, bool held) {
         case 1: inc = 1; break;
         default: return false;
     }
-    setPage(curPage.advance(inc));
+    setPage(curPage.advance(inc), 10000);
     return true;
 }
 
