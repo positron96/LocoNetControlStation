@@ -79,8 +79,7 @@ public:
     void setPower(bool v, PowerEvent::Reason reason = PowerEvent::Reason::Normal) override {
         if(v == getPower()) return;
         DCC_LOGI("setPower(%d)", v);
-        digitalWrite(pinEn, v ? HIGH : LOW);
-        powerState = v;
+        setEn(v);
         BaseChannel::setPower(v, reason);
         notify_observers(PowerEvent{v, reason, this});
     }
@@ -101,7 +100,7 @@ public:
         }
 
         if(cur > overCurrentThreshold) {
-            digitalWrite(pinEn, LOW); // act immediately before any notifications
+            setEn(false);  // act immediately before any notifications
             DCC_LOGW("Overcurrent: %humV, %hu mA > %hu mA\n", mv, cur, overCurrentThreshold);
             overCurrentFlag = true;
             overCurrentEventPending = true;
@@ -127,6 +126,8 @@ private:
 
     float mvTomA;
     SlidingWindow<uint16_t, 4> _currentWindow;
+
+    void setEn(bool v) { digitalWrite(pinEn, v); powerState=v; }
 };
 
 }

@@ -56,11 +56,15 @@ public:
     void notification(const dcc::PowerEvent &event) override {
         if(event.channel != CS.getMainTrack()) return;
         notifyPowerStatus();
+        if(!event.state && event.reason==dcc::PowerEvent::Reason::Overcurrent) {
+            for (auto p: clients) {
+                p.second.sendMessage("Overcurrent!", true);
+            }
+        }
     }
 
     void notifyPowerStatus(AsyncClient *c=nullptr) {
-        bool v = CS.getPowerState();
-        powerOn = v;
+        bool powerOn = CS.getPowerState();
         String s = String("PPA") + (powerOn ? '1' : '0');
         printlnOrBroadcast(c, s);
     }
@@ -158,8 +162,6 @@ private:
     void processCmd(ClientData &cc);
 
     void notifyHearbeatStatus(ClientData &c);
-
-    bool powerOn = false;
 
     void turnPower(char v) {
         CS.setPowerState(v=='1');
